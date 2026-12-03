@@ -9,11 +9,24 @@ A two-dimensional Vicsek model with heterogeneous noise: informed agents
 perception range and speed are calibrated to field data from starling flocks.
 The code runs on NVIDIA GPUs through CuPy and falls back to NumPy on the CPU.
 
+## Quick start
+
+```
+pip install -r requirements.txt
+python quickstart.py        # about 2 min on a laptop CPU, seconds on a GPU
+```
+
+`quickstart.py` runs a flock of 2000 agents, prints the order parameter,
+susceptibility and Binder cumulant, locates the informed-agent threshold with
+Algorithm 1 and saves `quickstart.png`. It is the smallest complete example of
+the workflow; the full experiments are listed below and in Table A1 of the article.
+
 ## Contents
 
 | File | Purpose |
 |---|---|
-| `vicsek_core.py` | Simulation core: GPU/CPU backend, periodic cell list, exact k-nearest-neighbour search, observables, start-up self-test against brute force |
+| `quickstart.py` | Minimal runnable example (about 2 min on a CPU) |
+| `vicsek_core.py` | Simulation core: GPU/CPU backend, periodic cell list, exact k-nearest-neighbour search, observables, start-up self-test against brute force; optional packet loss, latency and positioning error (off by default) |
 | `vicsek_report.py` | Shared command-line options, run profiles, figure and CSV helpers |
 | `1sweep_n1_ratio.py` | Informed-agent fraction sweep (Fig. 2) |
 | `2_sweep_rho.py` | Density sweep (Fig. 3) |
@@ -23,12 +36,14 @@ The code runs on NVIDIA GPUs through CuPy and falls back to NumPy on the CPU.
 | `6_sweep_topological.py` | Topological interaction: k sweep (part A, Fig. 6) and density robustness (part B, Fig. 7; `--scale_speed` for the v0 ∝ ρ^(−1/2) control) |
 | `7_finite_size.py` | Finite-size scaling over flock sizes N; per-seed checkpoints, resumable |
 | `merge_finite_size.py` | Merges runs of `7_finite_size.py` made in separate sittings; Binder crossings of fitted U4 curves, χ_max(L), f_c estimates (Fig. 8) |
-| `8_correlation_starling.py` | Velocity-fluctuation correlation C(r) and correlation length ξ(L) (Fig. 9) |
-| `find_critical.py` | Algorithm 1: Binder-cumulant bisection with adaptive seeds for any control parameter |
-| `run_sensitivity.py` | Sensitivity of Algorithm 1 to its own settings (U*, tolerance, seed cap, run length); writes `data/sensitivity_algorithm1_eta.csv` (revision, Section 3.8) |
-| `make_figures.py` | Publication figures 1–9 from the saved CSV files (no simulation); Figure 2 includes the homogeneous flock with the same mean noise |
+| `order_check.py` | Transition-order check at N = 8000: Ω distributions and U4 per run (Fig. 9) |
+| `8_correlation_starling.py` | Velocity-fluctuation correlation C(r) and correlation length ξ(L) (Fig. 10) |
+| `find_critical.py` | Algorithm 1: Binder-cumulant bisection with adaptive seeds for any control parameter; `--eta1/--eta2` set the noise pair, `--loss`, `--delay`, `--delay_mode`, `--pos_noise` add platform imperfections |
+| `run_sensitivity.py` | Sensitivity of Algorithm 1 to its own settings (U*, tolerance, seed cap, run length); writes `data/sensitivity_algorithm1_eta.csv` (Section 3.8) |
+| `run_revision2.py` | Informed-agent threshold over noise pairs (Table 5) and under packet loss, latency and positioning error (Table 6), then `order_check.py`; writes `data/revision2_fc_summary.csv` |
+| `make_figures.py` | Publication figures 1–10 from the saved data files (no simulation) |
 | `data/` | Metric tables (CSV) used in the paper |
-| `figures/` | Figures 1–9 (600-dpi PNG and vector PDF) |
+| `figures/` | Figures 1–10 (600-dpi PNG and vector PDF) |
 
 ## Installation
 
@@ -50,10 +65,12 @@ python 2_sweep_rho.py --steps 5000 --tail 2500 --seeds 4
 python find_critical.py --param eta --lo 0.30 --hi 0.70 --tol 0.01
 python find_critical.py --param k --lo 1 --hi 25 --tol 1
 python run_sensitivity.py                   # Algorithm 1 sensitivity, about 1.5-2 h on a GPU
+python run_revision2.py                     # noise pairs, imperfections, order check, about 2.5 h
+python find_critical.py --param wise --lo 0 --hi 1 --eta2 0.55 --loss 0.4   # one custom search
 python 7_finite_size.py --N_list 1000 2000 4000 --steps 6000 --seeds 5
 python 7_finite_size.py --N_list 8000 --steps 6000 --tail 3000 --seeds 5
 python merge_finite_size.py
-python make_figures.py                      # writes figures/Fig1–Fig9
+python make_figures.py                      # writes figures/Fig1–Fig10
 ```
 
 Set `VICSEK_BACKEND=numpy` to force the CPU.
@@ -75,6 +92,11 @@ exactly reproducible.
 - Neighbourhood: metric (|r_ij| < r0, self included) or topological
   (self plus the k nearest agents).
 - Periodic box of side L = √(N/ρ).
+- Optional imperfections (all off by default, so earlier results are unchanged):
+  packet loss (`--loss p`: each neighbour message lost with probability p per step),
+  latency (`--delay τ`: heading information τ steps old; `--delay_mode all` for the whole
+  update, `neighbours` for messages only) and positioning error (`--pos_noise σ`:
+  Gaussian error on the positions used to select neighbours, in units of r0).
 
 ## Calibration to starling flocks
 
@@ -108,6 +130,11 @@ MIT, see `LICENSE`.
 
 ## Version history
 
+- **v1.2** (second revision): `quickstart.py` (minimal example); `run_revision2.py` and
+  `order_check.py`; noise-pair and imperfection options in `find_critical.py` and
+  `vicsek_core.py`; new Figure 9 (transition order), the correlation figure becomes Figure 10;
+  results in `data/revision2_fc_summary.csv`, `data/order_check_N8000*` and
+  `data/find_critical_wise_test_N3000_*.json`. Default behaviour of all scripts is unchanged.
 - **v1.1** (revision): `find_critical.py` gains `--u_star` (target U4 value, default 0.5) and `--tag`;
   new `run_sensitivity.py` and `data/sensitivity_algorithm1_eta.csv`; Figure 2 shows a homogeneous
   reference flock with the same mean noise. Default behaviour of all scripts is unchanged.

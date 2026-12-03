@@ -332,8 +332,8 @@ def fig8():
     save(fig, "Fig8")
 
 
-@fig(9)
-def fig9():
+@fig(10)
+def fig10_corr():
     cr = pd.read_csv(find("8_correlation_starling_{prof}_Cr.csv"))
     xi = pd.read_csv(find("8_correlation_starling_{prof}_xi.csv"))
     Ns = sorted(xi.N.unique())
@@ -371,6 +371,52 @@ def fig9():
     ax.set_xlabel(r"System size $L = \sqrt{N/\rho}$")
     ax.set_ylabel(r"Correlation length $\xi$")
     ax.legend(loc="upper left", fontsize=6)
+    for i, a in enumerate(axs):
+        letter(a, "abc"[i])
+    fig.tight_layout(w_pad=1.6)
+    save(fig, "Fig10")
+
+
+@fig(9)
+def fig9_order():
+    """Transition-order check at N = 8000 (order_check.py)."""
+    f = os.path.join(DATA, "order_check_N8000_tails.npz")
+    if not os.path.exists(f):
+        raise FileNotFoundError(f)
+    d = np.load(f)
+    keys = sorted(d.files)
+    fvals = [float(k[1:]) for k in keys]
+    cols = shades(len(keys), BLUE, lo=0.3)
+    fig, axs = plt.subplots(1, 3, figsize=(W, 2.2))
+    ax = axs[0]
+    for k, fv, c in zip(keys, fvals, cols):
+        ax.hist(d[k].ravel(), bins=50, range=(0, 0.7), density=True, histtype="step", lw=1.2, color=c,
+                label=f"f = {fv:.2f}")
+    ax.set_xlabel(r"Order parameter $\Omega$")
+    ax.set_ylabel("Probability density")
+    ax.set_xlim(0, 0.7)
+    ax.legend(loc="upper right", fontsize=6, handlelength=1.2)
+    ax = axs[1]
+    k10 = min(keys, key=lambda k: abs(float(k[1:]) - 0.10))
+    for i, (run, c) in enumerate(zip(d[k10], shades(3, ORANGE, lo=0.45))):
+        sm = np.convolve(run, np.ones(100) / 100, mode="valid")
+        ax.plot(np.arange(sm.size) + 3000 + 50, sm, color=c, lw=1.1, label=f"run {i + 1}")
+    ax.set_xlabel("Time step")
+    ax.set_ylabel(r"$\Omega$ (100-step mean)")
+    ax.set_ylim(0, 0.6)
+    ax.legend(loc="upper center", fontsize=6, ncol=3, handlelength=1.0, columnspacing=0.8)
+    ax.set_title(f"f = {float(k10[1:]):.2f}", fontsize=7, color=INK2)
+    ax = axs[2]
+    for k, fv, c in zip(keys, fvals, cols):
+        a = d[k]
+        u = 1 - np.mean(a ** 4, axis=1) / (3 * np.mean(a ** 2, axis=1) ** 2)
+        ax.plot([fv] * len(u), u, "o", color=c, ms=3.2, mec="white", mew=0.4)
+        m2, m4 = np.mean(a ** 2), np.mean(a ** 4)
+        ax.plot(fv, 1 - m4 / (3 * m2 ** 2), "_", color=INK, ms=9, mew=1.2)
+    ordered_band(ax)
+    ax.set_ylim(0.25, 0.72)
+    ax.set_xlabel(r"Informed fraction $f$")
+    ax.set_ylabel(r"Binder cumulant $U_4$")
     for i, a in enumerate(axs):
         letter(a, "abc"[i])
     fig.tight_layout(w_pad=1.6)

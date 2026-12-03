@@ -110,11 +110,15 @@ def neighbor_sum_dense(xp, pos, z, L, r0):
 _OFFSETS = [(ox, oy) for oy in (-1, 0, 1) for ox in (-1, 0, 1)]
 
 
-def neighbor_sum_cells(xp, pos, z, L, r0, mem_budget=None):
-    """Periodic cell-list neighbour sum, fully vectorised (works on NumPy and CuPy)."""
+def neighbor_sum_cells(xp, pos, z, L, r0, mem_budget=None, loss=0.0, rs=None):
+    """Periodic cell-list neighbour sum, fully vectorised (works on NumPy and CuPy).
+    loss: probability that a message from a neighbour is lost in this step
+          (each directed link independently; a bird always keeps its own heading)."""
     N = pos.shape[0]
     nc = int(np.floor(L / r0))
     if nc < 3:                      # box too small for a 3x3 stencil
+        if loss > 0:
+            raise ValueError("packet loss needs the cell list (box of at least 3 cells)")
         return neighbor_sum_dense(xp, pos, z, L, r0)
     cs = L / nc
     cx = xp.floor(pos[:, 0] / cs).astype(xp.int32) % nc
@@ -152,6 +156,10 @@ def neighbor_sum_cells(xp, pos, z, L, r0, mem_budget=None):
         ddx -= L * xp.round(ddx / L)
         ddy -= L * xp.round(ddy / L)
         inside = valid & ((ddx * ddx + ddy * ddy) < r0sq)
+        if loss > 0:
+            is_self = cand == xp.arange(a, b, dtype=xp.int32)[:, None]
+            kept = rs.uniform(0.0, 1.0, size=cand.shape).astype(xp.float32) >= loss
+            inside = inside & (kept | is_self)
         S[a:b] = (z[cidx] * inside.astype(xp.float32)).sum(axis=1)
     return S
 
@@ -288,13 +296,23 @@ def self_test(xp, n=1500, L=20.0, r0=1.0, seed=123, verbose=True):
 # Simulation
 # -----------------------------------------------------------------------------
 def simulate(xp, noise_profile, N, rho, r0, v0, steps, seed=0, return_state=False,
-             interaction="metric", k_top=7, snapshot_every=None, snapshot_from=0):
+             interaction="metric", k_top=7, snapshot_every=None, snapshot_from=0,
+             loss=0.0, delay=0, pos_noise=0.0, delay_mode="all"):
     """
     Heterogeneous-noise Vicsek model in 2D, periodic box L = sqrt(N/rho).
     noise_profile : array (N,) with each bird's eta (same convention as above).
     interaction   : "metric" (radius r0) or "topological" (self + k_top nearest).
     snapshot_every: if set, store (pos, theta) every that many steps from
                     snapshot_from on; returned as a list after Omega(t).
+    Imperfections of real platforms (all off by default -> original model):
+    loss      : probability that each neighbour message is lost in a step (packet loss)
+    delay     : heading information is `delay` steps old (1 step ~ 0.1 s)
+    delay_mode: "all"        - the whole update uses old headings, own included
+                               (sensing-to-actuation latency)
+                "neighbours" - only the neighbours' headings are old, a bird knows
+                               its own current heading (communication latency)
+    pos_noise : std of Gaussian error on measured neighbour positions, in units
+                of r0 (positioning error); true positions are still integrated
     Returns Omega(t) as a NumPy float64 array (length = steps).
     """
     L = float(np.sqrt(N / rho))
@@ -305,11 +323,30 @@ def simulate(xp, noise_profile, N, rho, r0, v0, steps, seed=0, return_state=Fals
     omega = xp.zeros(steps, dtype=xp.float32)
     v0 = np.float32(v0)
     snaps = []
+    delay = int(delay)
+    hist = []                                   # past headings for the delay buffer
+    if delay_mode not in ("all", "neighbours"):
+        raise ValueError(f"unknown delay_mode {delay_mode!r}")
+    if (loss > 0 or pos_noise > 0 or delay_mode != "all") and interaction != "metric":
+        raise ValueError("loss / pos_noise are implemented for the metric rule")
 
     for t in range(steps):
-        z = xp.exp(1j * th).astype(xp.complex64)
+        z_now = xp.exp(1j * th).astype(xp.complex64)
+        z = z_now
+        if delay > 0:
+            hist.append(z_now)
+            if len(hist) > delay + 1:
+                hist.pop(0)
+            z = hist[0]                         # heading information `delay` steps old
+        if pos_noise > 0:
+            pm = xp.mod(pos + rs.normal(0.0, pos_noise * r0, size=pos.shape).astype(xp.float32),
+                        np.float32(L)).astype(xp.float32)
+        else:
+            pm = pos
         if interaction == "metric":
-            S = neighbor_sum_cells(xp, pos, z, L, r0)
+            S = neighbor_sum_cells(xp, pm, z, L, r0, loss=loss, rs=rs)
+            if delay > 0 and delay_mode == "neighbours":
+                S = S - z + z_now               # own term: current heading, not the old one
         elif interaction == "topological":
             S = neighbor_sum_topological(xp, pos, z, L, int(k_top), rho)
         else:
