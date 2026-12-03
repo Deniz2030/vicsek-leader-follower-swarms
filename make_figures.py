@@ -1,5 +1,5 @@
 # =============================================================================
-# make_figures.py - Publication figures (MDPI Applied Sciences) from saved CSVs
+# make_figures.py - Publication figures from saved CSVs
 #
 # Reads the metrics files written by the sweep scripts in data/ and draws
 # Figures 1-9 of the manuscript. No simulation is run, so the figures can be
