@@ -1,0 +1,55 @@
+{
+  "param": "wise",
+  "p_c": null,
+  "p_c_err": null,
+  "no_transition": "ordered",
+  "bracket": [
+    0.0,
+    1.0
+  ],
+  "evaluations": 2,
+  "u_star": 0.5,
+  "tol": 0.01,
+  "seeds": 3,
+  "max_seeds": 8,
+  "seeds_used": 6,
+  "fixed": {
+    "N": 3000,
+    "rho": 2.2,
+    "r0": 1.0,
+    "factor": 0.4,
+    "eta1": 0.1,
+    "eta2": 0.5,
+    "wise": 0.1,
+    "k": 7
+  },
+  "imperfections": {
+    "loss": 0.0,
+    "delay": 0,
+    "pos_noise": 0.25
+  },
+  "steps": 3000,
+  "tail": 1500,
+  "backend": "cupy",
+  "runtime_s": 47.8,
+  "log": [
+    {
+      "p": 0.0,
+      "U4": 0.5700261882463136,
+      "U4_SE": 0.026456006760624564,
+      "seeds": 3,
+      "Omega": 0.2948007622874445,
+      "Chi": 26.75733227340565,
+      "side": "ordered"
+    },
+    {
+      "p": 1.0,
+      "U4": 0.666656865717199,
+      "U4_SE": 1.8166123363532006e-06,
+      "seeds": 3,
+      "Omega": 0.9711644503672918,
+      "Chi": 0.01763569283634181,
+      "side": "ordered"
+    }
+  ]
+}
