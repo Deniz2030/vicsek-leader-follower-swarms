@@ -1,8 +1,15 @@
 # GPU Vicsek simulations of leader–follower swarms
 
-Code and data for the manuscript *"GPU-Accelerated Simulation and Automated
-Critical-Point Detection for Leader–Follower Swarms: Informed-Agent Thresholds
-and Communication Topology Calibrated to Starling Flocks"* (manuscript in preparation).
+[![Article DOI](https://img.shields.io/badge/Article-10.3390%2Fapp162412509-blue)](https://doi.org/10.3390/app162412509)
+
+Code and data for the article
+
+> Deniz, C.; Eskicioglu, M.R. GPU-Accelerated Simulation and Automated
+> Critical-Point Detection for Leader–Follower Swarms: Informed-Agent Thresholds
+> and Communication Topology Calibrated to Starling Flocks. *Applied Sciences*
+> **2026**, *16*, 12509. https://doi.org/10.3390/app162412509
+
+**If you use this code or data, please cite the article above** (see [Citation](#citation)).
 
 A two-dimensional Vicsek model with heterogeneous noise: informed agents
 (noise η1 = 0.10) are mixed with uninformed agents (η2 = 0.50). Density,
@@ -122,7 +129,30 @@ Results in the paper were produced on an NVIDIA GeForce RTX 4060 Laptop GPU
 
 ## Citation
 
-Please cite the article once published (details to be added).
+If you use this code or data, please cite the article:
+
+> Deniz, C.; Eskicioglu, M.R. GPU-Accelerated Simulation and Automated
+> Critical-Point Detection for Leader–Follower Swarms: Informed-Agent Thresholds
+> and Communication Topology Calibrated to Starling Flocks. *Applied Sciences*
+> **2026**, *16*, 12509. https://doi.org/10.3390/app162412509
+
+```bibtex
+@article{Deniz2026Swarms,
+  author  = {Deniz, Coskun and Eskicioglu, Mehmet Rasit},
+  title   = {{GPU}-Accelerated Simulation and Automated Critical-Point Detection
+             for Leader--Follower Swarms: Informed-Agent Thresholds and
+             Communication Topology Calibrated to Starling Flocks},
+  journal = {Applied Sciences},
+  year    = {2026},
+  volume  = {16},
+  number  = {24},
+  pages   = {12509},
+  doi     = {10.3390/app162412509},
+  url     = {https://www.mdpi.com/2076-3417/16/24/12509}
+}
+```
+
+GitHub's "Cite this repository" button (from `CITATION.cff`) gives the same reference.
 
 ## License
 
@@ -130,6 +160,9 @@ MIT, see `LICENSE`.
 
 ## Version history
 
+- **v1.3** (published article): citation of the published article in `README.md` and the new
+  `CITATION.cff`; Figures 8 and 10 regenerated without thousands separators in the legends
+  (`make_figures.py`), as in the published version. No change to simulations or data.
 - **v1.2** (second revision): `quickstart.py` (minimal example); `run_revision2.py` and
   `order_check.py`; noise-pair and imperfection options in `find_critical.py` and
   `vicsek_core.py`; new Figure 9 (transition order), the correlation figure becomes Figure 10;

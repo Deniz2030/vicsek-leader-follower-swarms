@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software or data, please cite the article listed under preferred-citation."
+title: "GPU Vicsek simulations of leader-follower swarms"
+type: software
+version: 1.3.0
+date-released: 2026-12-18
+license: MIT
+repository-code: "https://github.com/Deniz2030/vicsek-leader-follower-swarms"
+keywords:
+  - swarm robotics
+  - Vicsek model
+  - GPU simulation
+  - critical-point detection
+  - Binder cumulant
+  - starling flocks
+authors:
+  - family-names: Deniz
+    given-names: Coskun
+    affiliation: "Department of Electrical and Electronics Engineering, Aydin Adnan Menderes University, Aydin, Türkiye"
+    orcid: "https://orcid.org/0000-0001-8383-3195"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Deniz
+      given-names: Coskun
+      orcid: "https://orcid.org/0000-0001-8383-3195"
+    - family-names: Eskicioglu
+      given-names: Mehmet Rasit
+      orcid: "https://orcid.org/0000-0002-2928-4321"
+  title: "GPU-Accelerated Simulation and Automated Critical-Point Detection for Leader–Follower Swarms: Informed-Agent Thresholds and Communication Topology Calibrated to Starling Flocks"
+  journal: "Applied Sciences"
+  year: 2026
+  volume: 16
+  issue: 24
+  start: 12509
+  doi: "10.3390/app162412509"
+  url: "https://www.mdpi.com/2076-3417/16/24/12509"

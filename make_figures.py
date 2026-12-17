@@ -283,7 +283,7 @@ def fig8():
     rows = []
     for N, colr in zip(Ns, cols):
         d = df[df.N == N].sort_values("Wise_Ratio")
-        axs[0].plot(d.Wise_Ratio, d.Binder_U4, color=colr, marker="o", ls="none", label=f"N = {N:,}")
+        axs[0].plot(d.Wise_Ratio, d.Binder_U4, color=colr, marker="o", ls="none", label=f"N = {N}")
         try:
             p, _ = curve_fit(sig, d.Wise_Ratio, d.Binder_U4, p0=[0.4, 0.08, 0.03],
                              bounds=([0.2, -0.2, 0.003], [0.66, 0.5, 0.3]))
@@ -292,7 +292,7 @@ def fig8():
             rows.append((d.L.iloc[0], p[2]))
         except (RuntimeError, ValueError):
             pass
-        axs[1].plot(d.Wise_Ratio, d.Chi, color=colr, marker="o", label=f"N = {N:,}")
+        axs[1].plot(d.Wise_Ratio, d.Chi, color=colr, marker="o", label=f"N = {N}")
     ordered_band(axs[0])
     axs[0].set_ylim(0.3, 0.70)
     axs[0].set_ylabel(r"Binder cumulant $U_4$")
@@ -356,7 +356,7 @@ def fig10_corr():
     from matplotlib.lines import Line2D
     h = [Line2D([], [], color=BLUE, ls="-", label=r"starling-like ($\Omega \approx 0.97$)"),
          Line2D([], [], color=ORANGE, ls="--", label="critical mixture")]
-    h += [Line2D([], [], color=c, label=f"N = {N:,}") for N, c in zip(Ns, shades(len(Ns), INK2))]
+    h += [Line2D([], [], color=c, label=f"N = {N}") for N, c in zip(Ns, shades(len(Ns), INK2))]
     axs[0].legend(handles=h, loc="upper right", fontsize=6)
     ax = axs[2]
     for reg, colr, mk, lab in (("starling", BLUE, "o", "starling-like"), ("critical", ORANGE, "s", "critical mixture")):
